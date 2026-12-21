@@ -1,4 +1,13 @@
-"""Schema validator for v1.4 cognitive-state stylometry TSV tables."""
+"""
+Simple schema validator for cs-mea-ai-db (v1.5, Neuro-Pragmatics Lab).
+
+What: Checks the three UTF-8 TSV tables inside data/ for exact headers,
+      required fields, duplicate Index IDs, filler tokens, and allowed values.
+Why:  Keeps the private SSOT clean when exporting from spreadsheets or the app,
+      without adding complicated code that is hard to read later.
+User: Prints a short "Passed" line for each clean table, or lists the exact
+      line number and column name to fix.
+"""
 
 from __future__ import annotations
 
@@ -7,9 +16,11 @@ import csv
 import sys
 from pathlib import Path
 
+# Shared 12 official domains from SYLHEX Research (schemaRelease.ts v4.0).
+# Fixed old v3.x value "Travel_Geography" -> "Time_Calendar".
 OFFICIAL_DOMAINS = {
-    "General", "Daily_Life", "Food_Hospitality", "Nature_Environment",
-    "Travel_Geography", "Culture_Folklore", "Religion_Spirituality",
+    "General", "Daily_Life", "Time_Calendar", "Food_Hospitality",
+    "Nature_Environment", "Culture_Folklore", "Religion_Spirituality",
     "Health_Medicine", "Commerce_Economy", "Education_Science",
     "Governance_Law", "Technology_Media",
 }
@@ -26,7 +37,18 @@ LANGUAGE_CODES = {
 
 SOURCE_TYPES = {"self_log", "reddit", "discord", "other"}
 
+# Shared 7 physio-cognitive states (exact live names from audhdSchema.ts).
+# Reused by both cognitive_events and ai_response_friction so names never drift.
+PHYSIO_COGNITIVE_STATES = {
+    "Baseline", "Fatigue_Flare", "Illness_Flare", "Post_Exertion_Crash",
+    "Hyperfocus_Window", "Sensory_Overload", "Executive_Freeze",
+}
+
+# Blank cells should stay empty (""); block common placeholder words.
+FORBIDDEN_FILLERS = {"null", "n/a", "nan", "undefined"}
+
 SCHEMAS: dict[str, dict] = {
+    # Table A: 14 columns (v1.4 unchanged)
     "cognitive_events": {
         "columns": [
             "Index", "Timestamp", "Participant_ID", "Sylhex_Ref_ID",
@@ -44,11 +66,7 @@ SCHEMAS: dict[str, dict] = {
             "Setting_Context": SETTING_CONTEXTS,
             "Domain_Code": OFFICIAL_DOMAINS,
             "Language_Code": LANGUAGE_CODES,
-            "Physio_Cognitive_State": {
-                "Baseline", "Cognitive_Fatigue", "Acute_Physical_Strain",
-                "Post_Exertion_Depletion", "Deep_Task_Absorption",
-                "High_Sensory_Load", "Executive_Bottleneck",
-            },
+            "Physio_Cognitive_State": PHYSIO_COGNITIVE_STATES,
             "Linguistic_Level": {
                 "Phonology_Tone", "Morphology", "Syntax", "Lexicon",
                 "Pragmatics", "Orthography_Script", "Multimodal",
@@ -60,6 +78,7 @@ SCHEMAS: dict[str, dict] = {
         },
         "multi_value": {"Physio_Cognitive_State", "Linguistic_Level"},
     },
+    # Table B: 12 columns (v1.4 unchanged)
     "narrative_stylometry": {
         "columns": [
             "Index", "Timestamp", "Participant_ID", "Sylhex_Ref_ID",
@@ -86,11 +105,37 @@ SCHEMAS: dict[str, dict] = {
         },
         "multi_value": set(),
     },
+    # Table C: 12 columns (NEW in v1.5 — Human Energy-Aware AI friction audit)
+    "ai_response_friction": {
+        "columns": [
+            "Index", "Timestamp", "Participant_ID", "Linked_Event_ID",
+            "Physio_Cognitive_State", "Model_Label", "Safety_Boundary",
+            "User_Task_Intent", "Friction_Mode", "Solution_First_Score",
+            "Energy_Load_Fit", "Audit_Note",
+        ],
+        "required": [
+            "Index", "Physio_Cognitive_State", "Model_Label",
+            "Safety_Boundary", "User_Task_Intent", "Friction_Mode",
+            "Solution_First_Score", "Energy_Load_Fit",
+        ],
+        "allowed": {
+            "Physio_Cognitive_State": PHYSIO_COGNITIVE_STATES,
+            "Safety_Boundary": {"non_crisis_only", "excluded_crisis"},
+            "Friction_Mode": {
+                "none", "cognitive_overload", "comfort_script_drift",
+                "false_positive_deflection", "verbosity_drift",
+                "tone_patronizing", "mixed",
+            },
+            "Solution_First_Score": {"0", "1", "2"},
+            "Energy_Load_Fit": {"low_load_fit", "borderline", "too_heavy"},
+        },
+        "multi_value": {"Physio_Cognitive_State"},
+    },
 }
 
 
 def detect_table_type(file_path: Path) -> str | None:
-    """Detect whether a TSV file matches a known v1.4 schema header."""
+    """Match a TSV file's first line against one of the three v1.5 table headers."""
     with open(file_path, "r", encoding="utf-8-sig", newline="") as f:
         reader = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
         header = next(reader, [])
@@ -101,7 +146,7 @@ def detect_table_type(file_path: Path) -> str | None:
 
 
 def validate_tsv(file_path: Path, table_type: str) -> tuple[int, list[str]]:
-    """Validate column structure, required fields, unique IDs, and closed-set enums."""
+    """Check one TSV file and return (row_count, list_of_error_messages)."""
     if table_type not in SCHEMAS:
         raise ValueError(f"Unknown table type: {table_type}")
 
@@ -118,20 +163,32 @@ def validate_tsv(file_path: Path, table_type: str) -> tuple[int, list[str]]:
 
         for line_num, row in enumerate(reader, start=2):
             total_rows += 1
+
+            # Catch extra or missing tab columns before reading cell values.
             if None in row or any(v is None for v in row.values()):
-                errors.append(f"Line {line_num}: column count mismatch (check unescaped tabs)")
+                errors.append(f"Line {line_num}: column count mismatch (check extra/missing tabs)")
                 continue
 
+            # Reject common filler words so missing values stay strictly blank.
+            for col, val in row.items():
+                if val.strip().lower() in FORBIDDEN_FILLERS:
+                    errors.append(
+                        f"Line {line_num}: filler word '{val.strip()}' in '{col}' (leave cell blank)"
+                    )
+
+            # Check required columns are not empty.
             for col in schema["required"]:
                 if not row[col].strip():
                     errors.append(f"Line {line_num}: missing required field '{col}'")
 
+            # Keep every Index ID unique inside the file.
             row_id = row["Index"].strip()
             if row_id:
                 if row_id in seen_ids:
                     errors.append(f"Line {line_num}: duplicate Index '{row_id}'")
                 seen_ids.add(row_id)
 
+            # Check closed-set dropdown values (supports Primary;Secondary when listed).
             for col, allowed_values in schema["allowed"].items():
                 raw_val = row[col].strip()
                 if not raw_val:
@@ -148,12 +205,12 @@ def validate_tsv(file_path: Path, table_type: str) -> tuple[int, list[str]]:
 
 
 def discover_tsv_files(base_dir: Path) -> list[tuple[str, Path]]:
-    """Find matching v1.4 TSV files in the repo root and data/ directory."""
-    candidates = sorted(
-        set(base_dir.glob("*.tsv")) | set((base_dir / "data").glob("*.tsv"))
-    )
+    """Find matching v1.5 TSV files inside data/ (the SSOT working folder)."""
+    data_dir = base_dir / "data"
+    if not data_dir.is_dir():
+        return []
     targets: list[tuple[str, Path]] = []
-    for tsv_file in candidates:
+    for tsv_file in sorted(data_dir.glob("*.tsv")):
         detected = detect_table_type(tsv_file)
         if detected:
             targets.append((detected, tsv_file))
@@ -162,13 +219,13 @@ def discover_tsv_files(base_dir: Path) -> list[tuple[str, Path]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Validate v1.4 cognitive-state stylometry TSV files."
+        description="Validate v1.5 cs-mea-ai-db TSV files inside data/."
     )
     parser.add_argument(
         "table_type",
         nargs="?",
         choices=sorted(SCHEMAS.keys()),
-        help="Optional schema type (auto-detected when omitted).",
+        help="Optional table name (auto-detected when omitted).",
     )
     parser.add_argument(
         "file_path",
@@ -179,7 +236,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if bool(args.table_type) != bool(args.file_path):
-        parser.error("Provide both <table_type> and <file_path>, or omit both for auto-discovery.")
+        parser.error("Provide both <table_type> and <file_path>, or omit both to check data/.")
 
     if args.table_type and args.file_path:
         if not args.file_path.is_file():
@@ -190,19 +247,19 @@ def main() -> int:
         targets = discover_tsv_files(Path(__file__).resolve().parent)
 
     if not targets:
-        print("No matching v1.4 TSV files found in '.' or 'data/'. Nothing to validate yet.")
+        print("No matching v1.5 TSV files found in 'data/'. Nothing to validate yet.")
         return 0
 
     has_errors = False
     for table_name, path in targets:
         rows, issues = validate_tsv(path, table_name)
-        print(f"Checked {rows} rows in {path.name} ({table_name})")
+        print(f"Checked {rows} rows in data/{path.name} ({table_name})")
         if issues:
             has_errors = True
             for issue in issues:
                 print(" -", issue)
         else:
-            print(" -> Passed v1.4 schema validation.")
+            print(" -> Passed v1.5 schema validation.")
 
     return 1 if has_errors else 0
 
