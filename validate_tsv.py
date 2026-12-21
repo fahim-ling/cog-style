@@ -37,7 +37,7 @@ LANGUAGE_CODES = {
 
 SOURCE_TYPES = {"self_log", "reddit", "discord", "other"}
 
-# Shared 7 physio-cognitive states (exact live names from audhdSchema.ts).
+# Shared 7 physio-cognitive states (exact live names from Neuro-Pragmatics Lab).
 # Reused by both cognitive_events and ai_response_friction so names never drift.
 PHYSIO_COGNITIVE_STATES = {
     "Baseline", "Fatigue_Flare", "Illness_Flare", "Post_Exertion_Crash",
