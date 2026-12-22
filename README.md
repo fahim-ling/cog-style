@@ -3,7 +3,6 @@
 | Field | Details |
 | :--- | :--- |
 | **Author** | Fahim Ahmed (`fahim-ling`) |
-| **Role** | Independent Researcher |
 | **Lab** | CogStyle Lab (SYLHEX Research) |
 | **Repository** | `cog-style` |
 | **Status** | Active · Early Stage (`v1.5`, `n=1` Pilot) |
