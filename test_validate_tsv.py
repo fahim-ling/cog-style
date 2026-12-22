@@ -1,20 +1,22 @@
 """
-Simple unit tests for validate_tsv.py (cs-mea-ai-db v1.5).
+Simple unit tests for validate_tsv.py (cs-mea-ai & cs-mea-ai-db v1.5).
 
-What: Tests valid rows and common mistakes across all three TSV tables.
-Why:  Gives you confidence that the validator actually catches typos after edits.
+What: Tests valid rows, common mistakes across all three TSV tables, and dual-mode
+      folder discovery (data/ for private DB, schema/ for public showcase).
+Why:  Gives you confidence that the validator actually catches typos after edits
+      and runs cleanly in both repositories.
 User: Run `python3 -m unittest test_validate_tsv.py -v` and look for "OK".
 """
 
 import tempfile
 import unittest
 from pathlib import Path
-from validate_tsv import detect_table_type, validate_tsv
+from validate_tsv import SCHEMAS, detect_table_type, discover_tsv_files, validate_tsv
 
 
 class TestSchemaValidator(unittest.TestCase):
     def _write_temp_tsv(self, content: str) -> Path:
-        """Save temporary TSV text so tests never touch your real data/ folder."""
+        """Save temporary TSV text so tests never touch your real data/ or schema/ folder."""
         tmp = tempfile.NamedTemporaryFile(
             "w", suffix=".tsv", delete=False, encoding="utf-8"
         )
@@ -113,6 +115,19 @@ class TestSchemaValidator(unittest.TestCase):
             self.assertEqual(len(errors), 1)
         finally:
             path.unlink()
+
+    def test_discover_tsv_files_supports_data_and_schema(self):
+        for folder_name in ("data", "schema"):
+            with tempfile.TemporaryDirectory() as tmp:
+                target_dir = Path(tmp) / folder_name
+                target_dir.mkdir()
+                for name, spec in SCHEMAS.items():
+                    (target_dir / f"{name}.tsv").write_text(
+                        "\t".join(spec["columns"]) + "\n", encoding="utf-8"
+                    )
+                found = discover_tsv_files(Path(tmp))
+                self.assertEqual(len(found), 3)
+                self.assertTrue(all(p.parent.name == folder_name for _, p in found))
 
 
 if __name__ == "__main__":

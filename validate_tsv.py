@@ -1,10 +1,11 @@
 """
-Simple schema validator for cs-mea-ai-db (v1.5, Neuro-Pragmatics Lab).
+Dual-mode schema validator for cs-mea-ai & cs-mea-ai-db (v1.5, Neuro-Pragmatics Lab).
 
-What: Checks the three UTF-8 TSV tables inside data/ for exact headers,
-      required fields, duplicate Index IDs, filler tokens, and allowed values.
-Why:  Keeps the private SSOT clean when exporting from spreadsheets or the app,
-      without adding complicated code that is hard to read later.
+What: Checks the three UTF-8 TSV tables inside data/ (private SSOT) or schema/
+      (public showcase) for exact headers, required fields, duplicate Index IDs,
+      filler tokens, and allowed values.
+Why:  Lets the exact same script run cleanly in both repos — validating working rows
+      in private cs-mea-ai-db and open header templates in public cs-mea-ai.
 User: Prints a short "Passed" line for each clean table, or lists the exact
       line number and column name to fix.
 """
@@ -205,21 +206,28 @@ def validate_tsv(file_path: Path, table_type: str) -> tuple[int, list[str]]:
 
 
 def discover_tsv_files(base_dir: Path) -> list[tuple[str, Path]]:
-    """Find matching v1.5 TSV files inside data/ (the SSOT working folder)."""
-    data_dir = base_dir / "data"
-    if not data_dir.is_dir():
-        return []
-    targets: list[tuple[str, Path]] = []
-    for tsv_file in sorted(data_dir.glob("*.tsv")):
-        detected = detect_table_type(tsv_file)
-        if detected:
-            targets.append((detected, tsv_file))
-    return targets
+    """
+    Auto-detect repository layout:
+      - Private SSOT (cs-mea-ai-db): checks data/
+      - Public showcase (cs-mea-ai): checks schema/
+    """
+    for folder_name in ("data", "schema"):
+        target_dir = base_dir / folder_name
+        if not target_dir.is_dir():
+            continue
+        targets: list[tuple[str, Path]] = []
+        for tsv_file in sorted(target_dir.glob("*.tsv")):
+            detected = detect_table_type(tsv_file)
+            if detected:
+                targets.append((detected, tsv_file))
+        if targets:
+            return targets
+    return []
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Validate v1.5 cs-mea-ai-db TSV files inside data/."
+        description="Validate v1.5 cs-mea-ai / cs-mea-ai-db TSV files inside data/ or schema/."
     )
     parser.add_argument(
         "table_type",
@@ -236,7 +244,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if bool(args.table_type) != bool(args.file_path):
-        parser.error("Provide both <table_type> and <file_path>, or omit both to check data/.")
+        parser.error("Provide both <table_type> and <file_path>, or omit both to check data/ or schema/.")
 
     if args.table_type and args.file_path:
         if not args.file_path.is_file():
@@ -247,13 +255,13 @@ def main() -> int:
         targets = discover_tsv_files(Path(__file__).resolve().parent)
 
     if not targets:
-        print("No matching v1.5 TSV files found in 'data/'. Nothing to validate yet.")
+        print("No matching v1.5 TSV files found in 'data/' or 'schema/'. Nothing to validate yet.")
         return 0
 
     has_errors = False
     for table_name, path in targets:
         rows, issues = validate_tsv(path, table_name)
-        print(f"Checked {rows} rows in data/{path.name} ({table_name})")
+        print(f"Checked {rows} rows in {path.parent.name}/{path.name} ({table_name})")
         if issues:
             has_errors = True
             for issue in issues:
