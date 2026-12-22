@@ -1,11 +1,11 @@
 """
-Dual-mode schema validator for cs-mea-ai & cs-mea-ai-db (v1.5, Neuro-Pragmatics Lab).
+Dual-mode schema validator for cog-style & cog-style-db (v1.5, CogStyle Lab).
 
 What: Checks the three UTF-8 TSV tables inside data/ (private SSOT) or schema/
       (public showcase) for exact headers, required fields, duplicate Index IDs,
       filler tokens, and allowed values.
 Why:  Lets the exact same script run cleanly in both repos — validating working rows
-      in private cs-mea-ai-db and open header templates in public cs-mea-ai.
+      in private cog-style-db and open header templates in public cog-style.
 User: Prints a short "Passed" line for each clean table, or lists the exact
       line number and column name to fix.
 """
@@ -38,7 +38,7 @@ LANGUAGE_CODES = {
 
 SOURCE_TYPES = {"self_log", "reddit", "discord", "other"}
 
-# Shared 7 physio-cognitive states (exact live names from Neuro-Pragmatics Lab).
+# Shared 7 physio-cognitive states (exact live names from CogStyle Lab).
 # Reused by both cognitive_events and ai_response_friction so names never drift.
 PHYSIO_COGNITIVE_STATES = {
     "Baseline", "Fatigue_Flare", "Illness_Flare", "Post_Exertion_Crash",
@@ -106,7 +106,7 @@ SCHEMAS: dict[str, dict] = {
         },
         "multi_value": set(),
     },
-    # Table C: 12 columns (NEW in v1.5 — Human Energy-Aware AI friction audit)
+    # Table C: 12 columns (NEW in v1.5 — Human-Energy-Aware AI friction audit)
     "ai_response_friction": {
         "columns": [
             "Index", "Timestamp", "Participant_ID", "Linked_Event_ID",
@@ -208,8 +208,8 @@ def validate_tsv(file_path: Path, table_type: str) -> tuple[int, list[str]]:
 def discover_tsv_files(base_dir: Path) -> list[tuple[str, Path]]:
     """
     Auto-detect repository layout:
-      - Private SSOT (cs-mea-ai-db): checks data/
-      - Public showcase (cs-mea-ai): checks schema/
+      - Private SSOT (cog-style-db): checks data/
+      - Public showcase (cog-style): checks schema/
     """
     for folder_name in ("data", "schema"):
         target_dir = base_dir / folder_name
@@ -227,7 +227,7 @@ def discover_tsv_files(base_dir: Path) -> list[tuple[str, Path]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Validate v1.5 cs-mea-ai / cs-mea-ai-db TSV files inside data/ or schema/."
+        description="Validate v1.5 cog-style / cog-style-db TSV files inside data/ or schema/."
     )
     parser.add_argument(
         "table_type",

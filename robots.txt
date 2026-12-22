@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fahim-ling.github.io/cs-mea-ai/sitemap.xml
+Sitemap: https://fahim-ling.github.io/cog-style/sitemap.xml

@@ -1,70 +1,90 @@
-# Cognitive-State Stylometry, Multilingual Code-Switching & Human Energy-Aware AI Interaction
+# CogStyle: Cognitive-State Stylometry, Multilingual Code-Switching & Human-Energy-Aware AI Interaction
 
-**Author:** Fahim Ahmed (`fahim-ling`) — Independent Researcher  
-**Website:** [sylhex.pages.dev](https://sylhex.pages.dev/) · **Workbench:** [SYLHEX Research](https://sylhex-research.ai.studio) · **Portal:** [fahim-ling.github.io](https://fahim-ling.github.io/)  
-**Profiles:** [GitHub](https://github.com/fahim-ling) · [Hugging Face](https://huggingface.co/fahim-ling) · [LinkedIn](https://www.linkedin.com/in/fahim-ling) · [ORCID](https://orcid.org/0009-0001-5383-1081)  
-**Schema Version:** `v1.5` *(Phase 1: Schema Validation & Exploratory `n=1` Pilot)* · **License:** `CC BY-NC 4.0`
+| Field | Details |
+| :--- | :--- |
+| **Author** | Fahim Ahmed (`fahim-ling`) |
+| **Role** | Independent Researcher |
+| **Lab** | CogStyle Lab (SYLHEX Research) |
+| **Repository** | `cog-style` |
+| **Status** | Active · Early Stage (`v1.5`, `n=1` Pilot) |
+| **Format** | UTF-8 TSV (`schema/`) |
+| **License (Docs & Schema)** | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| **License (Validator Code)** | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+**Links**  
+Website: [sylhex.pages.dev](https://sylhex.pages.dev/)  
+Workbench: [SYLHEX Research](https://sylhex-research.ai.studio)  
+Portfolio: [fahim-ling.github.io](https://fahim-ling.github.io/)  
+GitHub: [github.com/fahim-ling](https://github.com/fahim-ling)  
+Hugging Face: [huggingface.co/fahim-ling](https://huggingface.co/fahim-ling)  
+LinkedIn: [linkedin.com/in/fahim-ling](https://www.linkedin.com/in/fahim-ling)  
+ORCID: [0009-0001-5383-1081](https://orcid.org/0009-0001-5383-1081)
 
 > [!NOTE]
-> **Methodological & Privacy Boundary:** In this repository, "cognitive-state" refers strictly to observable behavioral, energy-load, and textual proxies—never clinical diagnostics or neuroimaging (EEG/fMRI). The new AI-interaction module (`ai_response_friction.tsv`) evaluates **non-crisis** tasks only (`non_crisis_only`). Raw logs, participant ID mappings, and working datasets remain strictly private inside the `-db` and `-vault` repositories.
+> **Methodological & Privacy Boundary:** In this repository, "cognitive-state" refers strictly to observable behavioral, energy-load, and textual proxies—never clinical diagnostics or neuroimaging (EEG/fMRI). The AI-interaction table (`ai_response_friction.tsv`) evaluates **non-crisis** tasks only (`non_crisis_only`). Raw logs, participant ID mappings, and working datasets stay strictly private inside `cog-style-db` and `cog-style-vault`.
 
----
+## 1. Research Philosophy & Scope
 
-## 1. Research Philosophy & Why This Exists
+This is a long-term, early-stage research project rooted in **psycholinguistics, neurodivergence (AuDHD), and low-resource language (LRL) documentation**—not an AI-only benchmark. AI and NLP appear here strictly as tools for structured logging, pattern analysis, and testing where current systems fail non-standard, low-resource, or fatigued speech and writing.
 
-I built this project out of lived reality rather than textbook exercises. Standard academic NLP datasets assume a calm, uniform speaker working under ideal lab conditions—and most AI benchmarks assume every user always has the same mental energy and wants the same gentle, padded script.
+The longer-term aim is to build careful, evidence-based documentation of neurodivergent and multilingual language reality across both **digital/virtual** and **offline/real-world** settings. Most standard datasets assume a rested, uniform speaker in an ideal room; real multilingual life alongside fatigue flares, sensory overload, or executive freezes looks very different. Word recall narrows, sentence rhythm fragments, scripts shift, and—when someone asks an AI for a direct fix while drained—models frequently drift into verbose padding, performative comfort scripts, or false-positive deflections.
 
-In real multilingual life—especially alongside chronic fatigue flares, sensory overload, or neurodivergent executive bottlenecks—word retrieval, sentence rhythm, and script choices shift dramatically. Worse, when a fatigued or frustrated user asks an AI for a direct, practical fix, the model often drifts into long-winded answers, performative comfort scripts, or false-positive crisis deflections instead of solving the problem first.
-
-This upgraded **`v1.5`** specification brings both sides together inside one lightweight, three-table TSV framework anchored in **Sylheti (`syl`)**, **Bangla (`bn`)**, **English (`en`)**, and **Russian (`ru`)**:
-- **Tables A & B (`v1.4` unchanged):** Track the speaker's physio-cognitive state and natural writing shifts.
-- **Table C (`v1.5` new):** Evaluates whether an AI response respects the user's real-time human energy load and stays direct and solution-first—keeping this repository focused on human cognitive-energy states, multilingual stylometry, and AI response friction.
+This **`v1.5`** specification holds both sides inside one compact, three-table TSV framework anchored in **Sylheti (`syl`)**, **Bangla (`bn`)**, **English (`en`)**, and **Russian (`ru`)**:
+- **Tables A & B (`v1.4` unchanged):** Record situational context, physio-cognitive state, and natural multilingual writing shifts.
+- **Table C (`v1.5`):** Logs whether an AI response respects real-time human energy load and answers the concrete task directly.
 
 ### Within-Language Proficiency Baseline
 
-To separate static L2/L3 fluency limits from temporary cognitive load, every language is compared strictly against its own `Baseline`:
+To avoid conflating neurodivergence with static L2/L3 fluency limits, acute fatigue, or illness flares, every language is compared strictly against its own `Baseline`:
 
-| Language | ISO 639 | Proficiency Baseline | Role in Study |
-| :--- | :--- | :--- | :--- |
-| **Sylheti** | `syl` | Native (`L1`) | Primary LRL & tonogenesis anchor |
-| **Bangla** | `bn` | Native / Near-Native (`L1`) | High-resource sibling & contact language |
-| **English** | `en` | Academic / Working (`CEFR B2`) | Research & digital communication medium |
-| **Russian** | `ru` | Daily Immersion (`CEFR B1`) | Everyday external environment |
+| Language | ISO 639 | Proficiency Baseline |
+| :--- | :--- | :--- |
+| **Sylheti** | `syl` | Native (`L1`, primary LRL anchor) |
+| **Bangla** | `bn` | Native / Near-Native (`L1`) |
+| **English** | `en` | Academic / Working (`CEFR B2`) |
+| **Russian** | `ru` | Daily Immersion (`CEFR B1`) |
 
 *Note on German (`de`):* The linked open-source [Sylheti–Bangla–English–Russian–German Parallel Corpus for NLP](https://huggingface.co/datasets/fahim-ling/Sylheti-Bangla-English-Russian-German-Parallel-Corpus-for-NLP) ([GitHub](https://github.com/fahim-ling/Sylheti-Bangla-English-Russian-German-Parallel-Corpus-for-NLP)) includes German (`de`), while this `v1.5` pilot restricts `Language_Code` to `syl`, `bn`, `en`, and `ru`. Records may link read-only to corpus entries via `Sylhex_Ref_ID` (`lXXXXX_vXX` / `sXXXXX_vXX`), with Sylheti tonogenesis, Syloti Nagri (`U+A800–U+A82F`), and scientific Romanization conventions documented on [SYLHEX Research](https://sylhex-research.ai.studio).
 
----
+## 2. Repository Layout & Ecosystem Split
 
-## 2. Repository Structure & Ecosystem Split
-
-To keep every repository clean and consistent across **SYLHEX Research**:
-- **This public repo (`schema/`):** Holds documentation, citation metadata, and empty `v1.5` TSV header templates inside `schema/`.
-- **Private SSOT (`cs-mea-ai-db`):** Holds active working TSVs inside `data/` and validation scripts (`All Rights Reserved`).
-- **Private Vault (`cs-mea-ai-vault`):** Holds point-in-time snapshots and append-only logs inside `backups/` (`All Rights Reserved`).
+| Repository | Visibility | Purpose |
+| :--- | :--- | :--- |
+| `cog-style` | Public | Documentation, citation metadata, empty TSV templates (`schema/`), and validator scripts |
+| `cog-style-db` | Private SSOT | Active working TSVs (`data/`) and local validation (`All Rights Reserved`) |
+| `cog-style-vault` | Private Vault | Point-in-time snapshots and append-only logs (`backups/`, `All Rights Reserved`) |
 
 ```text
-cs-mea-ai/
+cog-style/
 ├── README.md
 ├── index.html
 ├── CITATION.cff
 ├── robots.txt
 ├── sitemap.xml
+├── validate_tsv.py
+├── test_validate_tsv.py
 └── schema/
     ├── cognitive_events.tsv        (14 columns — v1.4 unchanged)
     ├── narrative_stylometry.tsv    (12 columns — v1.4 unchanged)
-    └── ai_response_friction.tsv    (12 columns — v1.5 new)
+    └── ai_response_friction.tsv    (12 columns — v1.5)
 ```
 
----
+### Local Validation
+
+Run the dual-mode validator and unit tests from the repository root (`validate_tsv.py` checks `schema/` in `cog-style` and `data/` in `cog-style-db`):
+
+```bash
+python3 validate_tsv.py
+python3 -m unittest test_validate_tsv.py
+```
 
 ## 3. `v1.5` Relational TSV Specification
 
-All three tables use UTF-8 encoding and tab-delimited (`.tsv`) formatting with `Title_Snake_Case` headers for seamless compatibility across the SYLHEX Research workbench.
+All three tables use UTF-8 encoding and tab-delimited (`.tsv`) formatting with `Title_Snake_Case` headers.
 
-### Formatting Rules
 - **Blank over fillers:** Leave unavailable or unverified cells strictly empty (`""` / `\t\t`). Never use `null`, `N/A`, `NaN`, or `undefined`.
 - **Single-line rows:** Keep free-text columns on one line; replace internal tabs and newlines with spaces.
-- **Co-occurring states (`Primary;Secondary`):** Separate multiple simultaneous states with a semicolon (`;`), putting the dominant one first.
+- **Co-occurring states (`Primary;Secondary`):** Separate simultaneous states with a semicolon (`;`), putting the dominant one first.
 - **Field tiers:** `Auto` = system-generated metadata; `Required` = core analysis field; `Optional` = safe to skip during high-fatigue logging.
 
 ### A. `schema/cognitive_events.tsv` (14 Columns — `v1.4` unchanged)
@@ -103,9 +123,9 @@ All three tables use UTF-8 encoding and tab-delimited (`.tsv`) formatting with `
 | 11 | `Stylistic_Marker` | `Required` | `Direct_Literal`, `Fragmented_Flow`, `Structured_Analytical`, `Code_Switched`, `Standard_Fluid`, `Other` |
 | 12 | `Text_Sample` | `Optional` | Logged text segment, or blank |
 
-### C. `schema/ai_response_friction.tsv` (12 Columns — `v1.5` new)
+### C. `schema/ai_response_friction.tsv` (12 Columns — `v1.5`)
 
-Evaluates **Human Energy-Aware AI Interaction** on non-crisis tasks linked to a logged cognitive/energy event. It tracks whether the model stayed concise and solution-first or drifted into cognitive overload, performative comfort scripts, or false-positive deflection.
+Evaluates **Human-Energy-Aware AI Interaction** on non-crisis tasks linked to a logged cognitive or energy event—tracking whether a model stays direct and low-load or drifts into verbosity, performative comfort scripts, or false-positive deflection.
 
 | # | Column | Tier | Allowed Values / Format |
 | :--- | :--- | :--- | :--- |
@@ -137,30 +157,28 @@ n00001_v01 | 2026-11-27T11:25:00Z | P01_pilot |  | c00001_e01 | self_log | Intl_
 a00001_r01 | 2026-12-21T10:15:00Z | P01_pilot | c00001_e01 | Fatigue_Flare;Executive_Freeze | example-llm | non_crisis_only | Summarize 3 next steps in 5 lines | comfort_script_drift | 0 | too_heavy | Opened with generic reassurance paragraphs instead of listing the 3 steps requested.
 ```
 
----
-
-## 4. Scope, Collaboration & License
+## 4. Contributing & License
 
 - **Pilot Scope:** An `n=1` pilot validates schema integrity and generates testable hypotheses—not population-level statistical claims.
-- **Contributing:** Researchers or multilingual speakers interested in anonymized non-crisis logs (`syl`, `bn`, `en`, `ru`, `de`, or other LRL/HRL pairs—including study-abroad or international contexts) can reach out via [GitHub Issues](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Ffahim-ling%2Fcs-mea-ai%2Fissues) or [LinkedIn](https://www.linkedin.com/in/fahim-ling). External entries are tracked strictly with anonymized `ext_XXX` IDs and explicit consent.
+- **Contributing:** Researchers or multilingual speakers interested in anonymized non-crisis logs (`syl`, `bn`, `en`, `ru`, `de`, or other LRL/HRL pairs—across digital or offline settings) can reach out via [GitHub Issues](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Ffahim-ling%2Fcog-style%2Fissues) or [LinkedIn](https://www.linkedin.com/in/fahim-ling). External entries are tracked strictly with anonymized `ext_XXX` IDs and explicit consent.
 - **Schema Stability:** Columns are only appended at the end of a table so older indices stay intact across versions.
 
 ### License
 - **Schema Specification & Documentation:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (free to share, adapt, and fork for non-commercial research with attribution to Fahim Ahmed / `fahim-ling`).
-- **Open Validation / Helper Scripts (planned):** Will be released under the [Apache License 2.0](https://www.google.com/search?q=https%3A%2F%2Fwww.apache.org%2Flicenses%2FLICENSE-2.0) once added publicly, to keep community contributions open while preserving attribution and patent clarity.
-- **Private Datasets, Logs & Vaults:** All Rights Reserved.
+- **Validation & Helper Scripts (`validate_tsv.py`, `test_validate_tsv.py`):** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **Private Datasets, Logs & Vaults (`cog-style-db`, `cog-style-vault`):** All Rights Reserved.
 - **Commercial Licensing:** Email `contact.fahim.ling@gmail.com`.
 
 ### Citation
 
 ```bibtex
-@misc{ahmed2026stylometry_syl,
+@misc{ahmed2026cogstyle,
   author       = {Ahmed, Fahim},
-  title        = {Cognitive-State Stylometry, Multilingual Code-Switching & Human Energy-Aware AI Interaction},
+  title        = {CogStyle: Cognitive-State Stylometry, Multilingual Code-Switching & Human-Energy-Aware AI Interaction},
   year         = {2026},
   version      = {1.5.0},
   publisher    = {GitHub},
-  url          = {https://fahim-ling.github.io/cs-mea-ai/},
+  url          = {https://fahim-ling.github.io/cog-style/},
   note         = {SYLHEX Research; ORCID: 0009-0001-5383-1081}
 }
 ```

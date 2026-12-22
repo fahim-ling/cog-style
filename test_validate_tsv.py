@@ -1,5 +1,5 @@
 """
-Simple unit tests for validate_tsv.py (cs-mea-ai & cs-mea-ai-db v1.5).
+Simple unit tests for validate_tsv.py (cog-style & cog-style-db v1.5).
 
 What: Tests valid rows, common mistakes across all three TSV tables, and dual-mode
       folder discovery (data/ for private DB, schema/ for public showcase).
