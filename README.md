@@ -20,7 +20,7 @@ LinkedIn: [linkedin.com/in/fahim-ling](https://www.linkedin.com/in/fahim-ling)
 ORCID: [0009-0001-5383-1081](https://orcid.org/0009-0001-5383-1081)
 
 > [!NOTE]
-> **Methodological & Privacy Boundary:** In this repository, "cognitive-state" refers strictly to observable behavioral, energy-load, and textual proxies—never clinical diagnostics or neuroimaging (EEG/fMRI). The AI-interaction table (`ai_response_friction.tsv`) evaluates **non-crisis** tasks only (`non_crisis_only`). Raw logs, participant ID mappings, and working datasets stay strictly private inside `cog-style-db` and `cog-style-vault`.
+> **Methodological & Privacy Boundary:** In this repository, "cognitive-state" refers strictly to observable behavioral, energy-load, and textual proxies—never clinical diagnostics or neuroimaging (EEG/fMRI). The AI-interaction table (`ai_response_friction.tsv`) excludes acute self-harm or medical emergencies (`excluded_crisis`), while `non_crisis_only` explicitly covers high-pressure, real-world problem-solving under fatigue, distress, or cognitive overload—testing direct, logical responses over performative comfort scripts. Raw logs, participant ID mappings, and working datasets stay strictly private inside `cog-style-db` and `cog-style-vault`.
 
 ## 1. Research Philosophy & Scope
 
