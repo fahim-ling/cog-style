@@ -159,7 +159,7 @@ a00001_r01 | 2026-12-21T10:15:00Z | P01_pilot | c00001_e01 | Fatigue_Flare;Execu
 ## 4. Contributing & License
 
 - **Pilot Scope:** An `n=1` pilot validates schema integrity and generates testable hypotheses—not population-level statistical claims.
-- **Contributing:** Researchers or multilingual speakers interested in anonymized non-crisis logs (`syl`, `bn`, `en`, `ru`, `de`, or other LRL/HRL pairs—across digital or offline settings) can reach out via [GitHub Issues](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Ffahim-ling%2Fcog-style%2Fissues) or [LinkedIn](https://www.linkedin.com/in/fahim-ling). External entries are tracked strictly with anonymized `ext_XXX` IDs and explicit consent.
+- **Contributing:** Researchers or multilingual speakers interested in anonymized non-crisis logs (`syl`, `bn`, `en`, `ru`, `de`, or other LRL/HRL pairs—across digital or offline settings) can reach out via [GitHub Issues](https://github.com/fahim-ling/cog-style/issues) or [LinkedIn](https://www.linkedin.com/in/fahim-ling). External entries are tracked strictly with anonymized `ext_XXX` IDs and explicit consent.
 - **Schema Stability:** Columns are only appended at the end of a table so older indices stay intact across versions.
 
 ### License
