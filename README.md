@@ -155,11 +155,11 @@ a00001_r01 | 2026-12-21T10:15:00Z | P01_pilot | c00001_e01 | Fatigue_Flare;Execu
 
 #### Quick Example: `unsolicited_honorific_distance`
 
-| Role / Mode | Bengali Exchange | Friction |
+| Role | Bengali Exchange | Friction |
 | :--- | :--- | :--- |
 | **User (*tumi*)** | "তুমি এই আইডিয়াটা একটু দেখো" | Baseline |
-| **AI (*apni* drift)** | "অবশ্যই, আমি আপনার আইডিয়াটি পর্যালোচনা করছি..." | High (`unsolicited_honorific_distance`) |
-| **AI (*tumi* match)** | "অবশ্যই, চলো তোমার আইডিয়াটা দেখি..." | Low (natural peer) |
+| **AI (*apni* drift)** | "অবশ্যই, আমি আপনার আইডিয়াটি পর্যালোচনা করছি..." | High (drift) |
+| **AI (*tumi* match)** | "অবশ্যই, চলো তোমার আইডিয়াটা দেখি..." | Low (peer) |
 
 ## 4. Contributing & License
 
