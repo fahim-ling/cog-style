@@ -130,5 +130,52 @@ class TestSchemaValidator(unittest.TestCase):
                 self.assertTrue(all(p.parent.name == folder_name for _, p in found))
 
 
+
+    def test_new_v42_domains_and_honorific_distance(self):
+        # Confirms OFFICIAL_DOMAINS has all 14 domains (including Social_Emotion & Travel_Transport).
+        domains = SCHEMAS["cognitive_events"]["allowed"]["Domain_Code"]
+        self.assertEqual(len(domains), 14)
+        self.assertIn("Social_Emotion", domains)
+        self.assertIn("Travel_Transport", domains)
+
+        # Confirms Social_Emotion & Travel_Transport pass validation on cognitive_events.
+        cog_tsv = (
+            "Index\tTimestamp\tParticipant_ID\tSylhex_Ref_ID\tLinked_Narrative_ID\t"
+            "Source_Type\tSetting_Context\tDomain_Code\tLanguage_Code\t"
+            "Physio_Cognitive_State\tLinguistic_Level\tProcessing_Modality\t"
+            "Trigger_Stimulus\tObserved_Behavior\n"
+            "c00003_e01\t2026-12-26\tP01_pilot\t\t\tself_log\tRemote_Digital\t"
+            "Social_Emotion\tbn\tBaseline\tPragmatics\tProduction\t\t\n"
+            "c00004_e01\t2026-12-26\tP01_pilot\t\t\tself_log\tRemote_Digital\t"
+            "Travel_Transport\tsyl\tFatigue_Flare\tLexicon\tProduction\t\t\n"
+        )
+        cog_path = self._write_temp_tsv(cog_tsv)
+        try:
+            rows, errors = validate_tsv(cog_path, "cognitive_events")
+            self.assertEqual(rows, 2)
+            self.assertEqual(errors, [])
+        finally:
+            cog_path.unlink()
+
+        # Confirms unsolicited_honorific_distance passes validation on ai_response_friction.
+        fric_tsv = (
+            "Index\tTimestamp\tParticipant_ID\tLinked_Event_ID\t"
+            "Physio_Cognitive_State\tModel_Label\tSafety_Boundary\t"
+            "User_Task_Intent\tFriction_Mode\tSolution_First_Score\t"
+            "Energy_Load_Fit\tAudit_Note\n"
+            "a00003_r01\t2026-12-26\tP01_pilot\tc00003_e01\t"
+            "Baseline\texample-llm\tnon_crisis_only\t"
+            "Review idea in warm peer Bengali\tunsolicited_honorific_distance\t1\tborderline\t"
+            "User wrote tumi; model drifted to formal apni.\n"
+        )
+        fric_path = self._write_temp_tsv(fric_tsv)
+        try:
+            rows, errors = validate_tsv(fric_path, "ai_response_friction")
+            self.assertEqual(rows, 1)
+            self.assertEqual(errors, [])
+        finally:
+            fric_path.unlink()
+
+
 if __name__ == "__main__":
     unittest.main()
